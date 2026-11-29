@@ -32,6 +32,7 @@ final class WebViewController: UIViewController {
     private let topBar = UIView()
     private let bottomBar = UIView()
     private let splash = UIView()
+    private let snow = CAEmitterLayer()
     private let errorView = UIView()
     private let errorTitle = UILabel()
     private let errorText = UILabel()
@@ -147,8 +148,15 @@ final class WebViewController: UIViewController {
         ])
     }
 
+    /// Del 1 de diciembre al 6 de enero la app se viste de Navidad: logo con foquitos, nieve y
+    /// «Felices fiestas» en el arranque. El 7 de enero regresa sola a lo de siempre.
+    static var isChristmas: Bool {
+        let today = Calendar.current.dateComponents([.month, .day], from: Date())
+        return today.month == 12 || (today.month == 1 && (today.day ?? 99) <= 6)
+    }
+
     private func logoView(size: CGFloat) -> UIImageView {
-        let logo = UIImageView(image: UIImage(named: "Logo"))
+        let logo = UIImageView(image: UIImage(named: Self.isChristmas ? "LogoNavidad" : "Logo"))
         logo.contentMode = .scaleAspectFit
         logo.translatesAutoresizingMaskIntoConstraints = false
         logo.widthAnchor.constraint(equalToConstant: size).isActive = true
@@ -172,6 +180,53 @@ final class WebViewController: UIViewController {
             logo.centerXAnchor.constraint(equalTo: splash.centerXAnchor),
             logo.centerYAnchor.constraint(equalTo: splash.centerYAnchor),
         ])
+        if Self.isChristmas { decorateSplash(below: logo) }
+    }
+
+    /// Nieve que cae detrás del logo y «FELICES FIESTAS» abajo.
+    private func decorateSplash(below logo: UIView) {
+        let flake = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 12)).image { ctx in
+            UIColor.white.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 12, height: 12))
+        }
+        let cell = CAEmitterCell()
+        cell.contents = flake.cgImage
+        cell.birthRate = 14
+        cell.lifetime = 16
+        cell.velocity = 55
+        cell.velocityRange = 25
+        cell.emissionLongitude = .pi
+        cell.emissionRange = .pi / 10
+        cell.xAcceleration = 3
+        cell.scale = 0.4
+        cell.scaleRange = 0.25
+        cell.alphaRange = 0.6
+        snow.emitterCells = [cell]
+        snow.emitterShape = .line
+        // Arranca con la pantalla ya nevada, no vacía.
+        snow.beginTime = CACurrentMediaTime() - 12
+        splash.layer.insertSublayer(snow, at: 0)
+
+        let greeting = UILabel()
+        greeting.attributedText = NSAttributedString(string: "FELICES FIESTAS", attributes: [
+            .font: UIFont.systemFont(ofSize: 15, weight: .semibold),
+            .foregroundColor: UIColor(hex: "#8B9A94") ?? .gray,
+            .kern: 2.7,
+        ])
+        greeting.translatesAutoresizingMaskIntoConstraints = false
+        splash.addSubview(greeting)
+        NSLayoutConstraint.activate([
+            greeting.centerXAnchor.constraint(equalTo: splash.centerXAnchor),
+            greeting.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: 34),
+        ])
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // La nieve nace en una línea justo arriba de la pantalla, de orilla a orilla.
+        snow.frame = splash.bounds
+        snow.emitterPosition = CGPoint(x: splash.bounds.midX, y: -10)
+        snow.emitterSize = CGSize(width: splash.bounds.width * 1.2, height: 1)
     }
 
     private func buildError() {
@@ -257,6 +312,7 @@ final class WebViewController: UIViewController {
         splashGone = true
         UIView.animate(withDuration: 0.22, animations: { self.splash.alpha = 0 }) { _ in
             self.splash.isHidden = true
+            self.snow.birthRate = 0
         }
     }
 

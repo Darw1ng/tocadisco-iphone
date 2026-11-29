@@ -20,6 +20,9 @@ Lo mismo que la de Android, adaptado a iPhone:
   (el mismo puente de Android) y la app pinta la franja de la isla/muesca y la de la barra de
   inicio, con íconos claros u oscuros según el color.
 - **Arranque.** El logo sobre negro hasta que la primera página ya se pintó.
+- **Navidad (1.0.2).** El ícono y el logo del arranque traen foquitos, nieve y gorrito. Del 1 de
+  diciembre al 6 de enero el arranque además nieva y dice «Felices fiestas»; después regresa solo al
+  logo normal. La 1.0.3 regresa el ícono y `LaunchScreen.storyboard` a `Logo`.
 - **Sin conexión.** Pantalla propia con «Reintentar»; se reintenta sola cuando vuelve el internet.
   Si el servidor responde 5xx, «Toca Disco no responde».
 - **Enlaces.** Lo de tocadisco.com.mx (con o sin www) se queda adentro; lo demás sale a Safari,
