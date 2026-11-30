@@ -24,6 +24,18 @@
 	<true/>
 	<key>TocaDiscoURL</key>
 	<string>$(APP_URL)</string>
+	<!-- tocadisco://app abre la app (lo pide el evento de la App Store). Cae en /app como siempre. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>mx.tocadisco.movil</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tocadisco</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
