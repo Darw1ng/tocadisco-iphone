@@ -189,10 +189,12 @@ final class WebViewController: UIViewController {
             UIColor.white.setFill()
             ctx.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 12, height: 12))
         }
+        // Ligera: pocos copos, solo mientras se ve el arranque (nunca encima de la página ni del
+        // video) y nada si el iPhone tiene «Reducir movimiento».
         let cell = CAEmitterCell()
         cell.contents = flake.cgImage
-        cell.birthRate = 14
-        cell.lifetime = 16
+        cell.birthRate = 7
+        cell.lifetime = 14
         cell.velocity = 55
         cell.velocityRange = 25
         cell.emissionLongitude = .pi
@@ -204,8 +206,8 @@ final class WebViewController: UIViewController {
         snow.emitterCells = [cell]
         snow.emitterShape = .line
         // Arranca con la pantalla ya nevada, no vacía.
-        snow.beginTime = CACurrentMediaTime() - 12
-        splash.layer.insertSublayer(snow, at: 0)
+        snow.beginTime = CACurrentMediaTime() - 10
+        if !UIAccessibility.isReduceMotionEnabled { splash.layer.insertSublayer(snow, at: 0) }
 
         let greeting = UILabel()
         greeting.attributedText = NSAttributedString(string: "FELICES FIESTAS", attributes: [
@@ -223,6 +225,7 @@ final class WebViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        guard snow.superlayer != nil else { return }
         // La nieve nace en una línea justo arriba de la pantalla, de orilla a orilla.
         snow.frame = splash.bounds
         snow.emitterPosition = CGPoint(x: splash.bounds.midX, y: -10)
@@ -312,7 +315,10 @@ final class WebViewController: UIViewController {
         splashGone = true
         UIView.animate(withDuration: 0.22, animations: { self.splash.alpha = 0 }) { _ in
             self.splash.isHidden = true
+            // Fuera la nieve del todo: ya no gasta nada mientras se usa la app.
             self.snow.birthRate = 0
+            self.snow.emitterCells = nil
+            self.snow.removeFromSuperlayer()
         }
     }
 
